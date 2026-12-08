@@ -1,3 +1,9 @@
 spring:
-  application:
-    name: Stok_API
+  datasource:
+    url: jdbc:postgresql://localhost:5432/stockDb
+    username: stock
+    password: stock
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
