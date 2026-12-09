@@ -28,7 +28,7 @@ public record ProductRequest(
         Integer stock,
 
         @Min(value = 0, message = "El stock minimo debe ser mayor a 0.")
-        Integer min_stock,
+        Integer minstock,
 
         @NotNull(message = "La categoria a la que pertenece el producto es obligatoria.")
         @Positive(message = "El id de categoria debe ser positivo.")
