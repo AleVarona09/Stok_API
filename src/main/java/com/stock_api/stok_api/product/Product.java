@@ -1,8 +1,6 @@
 package com.stock_api.stok_api.product;
-
 import com.stock_api.stok_api.category.Category;
 import jakarta.persistence.*;
-
 import java.math.BigDecimal;
 import java.util.Locale;
 

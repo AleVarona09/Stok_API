@@ -1,5 +1,4 @@
 package com.stock_api.stok_api.category;
-
 import jakarta.persistence.*;
 
 @Entity
@@ -19,8 +18,7 @@ public class Category {
     public Category() {
     }
 
-    public Category(Long id, String name, String description) {
-        this.id = id;
+    public Category( String name, String description) {
         this.name = name;
         this.description = description;
     }
