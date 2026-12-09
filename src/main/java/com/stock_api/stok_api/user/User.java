@@ -3,7 +3,7 @@ package com.stock_api.stok_api.user;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "user")
+@Table(name = "users")
 public class User {
 
     @Id

@@ -47,7 +47,7 @@ public class Product {
 
     public Product(String sku, String name, String description,
                    BigDecimal price, int stock, int minStock, Category category) {
-        this.sku = sku.trim().toUpperCase(Locale.ROOT);
+        this.sku = normalizeSku(sku);
         this.name = name;
         this.description = description;
         this.price = price;
@@ -118,5 +118,16 @@ public class Product {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+    private static String normalizeSku(String sku) {
+        if (sku == null || sku.isBlank()) {
+            throw new IllegalArgumentException("El SKU es obligatorio");
+        }
+        String normalized = sku.trim().toUpperCase(Locale.ROOT);
+        if (normalized.length() > 50) {
+            throw new IllegalArgumentException("El SKU no puede superar 50 caracteres");
+        }
+        return normalized;
     }
 }
