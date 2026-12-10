@@ -1,7 +1,8 @@
 package com.stock_api.stok_api.product;
+
 import java.math.BigDecimal;
 
-public record ProductResponse (
+public record ProductResponse(
 
         String SKU,
         String name,
@@ -13,8 +14,8 @@ public record ProductResponse (
         String categoryName,
         Long version
 
-){
-    public static ProductResponse from (Product product){
+) {
+    public static ProductResponse from(Product product) {
         return new ProductResponse(
                 product.getSku(),
                 product.getName(),

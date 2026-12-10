@@ -55,4 +55,9 @@ public class User {
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
+
+    public void setRole(Role role) { this.role = role; }
+
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
 }
