@@ -27,6 +27,7 @@ public record ProductRequest(
         @Min(value = 0, message = "La cantidad inicial debe ser mayor a 0.")
         Integer stock,
 
+        @NotNull(message = "El stock mínimo es obligatorio.")
         @Min(value = 0, message = "El stock minimo debe ser mayor a 0.")
         Integer minstock,
 

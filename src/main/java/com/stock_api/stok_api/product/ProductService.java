@@ -1,4 +1,5 @@
 package com.stock_api.stok_api.product;
+
 import com.stock_api.stok_api.category.Category;
 import com.stock_api.stok_api.category.CategoryRepository;
 import com.stock_api.stok_api.common.ConflictException;
@@ -48,7 +49,37 @@ public class ProductService {
         return ProductResponse.from(savedProduct);
     }
 
-    public List<ProductResponse> listProducts(){
+    @Transactional
+    public ProductResponse update(String sku, ProductUpdateRequest productUpdateRequest) {
+        Product product = productRepository.findBySku(sku)
+                .orElseThrow(() -> new NotFoundException("El producto no existe."));
+
+        if (!product.getVersion().equals(productUpdateRequest.version())) {
+            throw new ConflictException(
+                    "El producto fue modificado por otro usuario. Recárgalo e intenta de nuevo.");
+        }
+
+        Category category = categoryRepository.findById(productUpdateRequest.categoryId())
+                .orElseThrow(() -> new NotFoundException("la categoria " + productUpdateRequest.categoryId() + " no existe."));
+
+        product.setName(productUpdateRequest.name());
+        product.setDescription(productUpdateRequest.description());
+        product.setPrice(productUpdateRequest.price());
+        product.setStock(productUpdateRequest.stock());
+        product.setMinStock(productUpdateRequest.minStock());
+        product.setCategory(category);
+
+        return ProductResponse.from(product);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("El producto no existe."));
+        productRepository.delete(product);
+    }
+
+    public List<ProductResponse> listProducts() {
         return productRepository
                 .findAll()
                 .stream()

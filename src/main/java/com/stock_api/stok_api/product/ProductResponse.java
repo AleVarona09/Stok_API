@@ -8,8 +8,10 @@ public record ProductResponse (
         String description,
         BigDecimal price,
         Integer stock,
+        Integer minStock,
         Long categoryId,
-        String categoryName
+        String categoryName,
+        Long version
 
 ){
     public static ProductResponse from (Product product){
@@ -19,8 +21,10 @@ public record ProductResponse (
                 product.getDescription(),
                 product.getPrice(),
                 product.getStock(),
+                product.getMinStock(),
                 product.getCategory().getId(),
-                product.getCategory().getName()
+                product.getCategory().getName(),
+                product.getVersion()
         );
     }
 
