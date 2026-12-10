@@ -1,26 +1,30 @@
 package com.stock_api.stok_api.category;
 import com.stock_api.stok_api.common.ConflictException;
-import com.stock_api.stok_api.product.ProductResponse;
-import jakarta.transaction.Transactional;
+import com.stock_api.stok_api.common.NotFoundException;
+import com.stock_api.stok_api.product.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@Transactional
+@Transactional(readOnly = true)
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
         this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
     }
 
-    public CategoryResponse CreateCategory(CategoryRequest request){
+    @Transactional
+    public CategoryResponse createCategory(CategoryRequest request) {
 
-        String name  = request.name().trim();
+        String name = request.name().trim();
 
-        if (categoryRepository.existsByNameIgnoreCase(name)){
+        if (categoryRepository.existsByNameIgnoreCase(name)) {
             throw new ConflictException("Ya existe esa categoria.");
         }
 
@@ -34,7 +38,7 @@ public class CategoryService {
         return CategoryResponse.from(savedCategory);
     }
 
-    public List<CategoryResponse> ListarCategorias(){
+    public List<CategoryResponse> listCategories() {
 
         return categoryRepository.findAll()
                 .stream()
@@ -42,5 +46,27 @@ public class CategoryService {
                 .toList();
     }
 
+    @Transactional
+    public CategoryResponse updateCategory(Long id, CategoryRequest categoryRequest) {
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("La categoria " + id + " no existe"));
+
+        category.setName(categoryRequest.name());
+        category.setDescription(categoryRequest.description());
+
+        return CategoryResponse.from(category);
+    }
+
+    @Transactional
+    public void deleteCategory(Long id) {
+        if (!categoryRepository.existsById(id)) {
+            throw new NotFoundException("La categoria " + id + " no existe");
+        }
+        if (productRepository.existsByCategoryId(id)) {
+            throw new ConflictException("La categoria tiene productos, no se puede elminiar.");
+        }
+        categoryRepository.deleteById(id);
+    }
 
 }
