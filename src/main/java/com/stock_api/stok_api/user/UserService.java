@@ -44,6 +44,15 @@ public class UserService {
     }
 
     @Transactional
+    public void delete(String email){
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(()-> new NotFoundException("El usuario con email: " + email +" no existe."));
+
+        userRepository.delete(user);
+    }
+
+    @Transactional
     public void changePassword(ChangePasswordRequest changePasswordRequest) {
         String normalizedEmail = getNormalizedEmail(changePasswordRequest.email());
 

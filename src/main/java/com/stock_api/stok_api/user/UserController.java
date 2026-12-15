@@ -22,6 +22,12 @@ public class UserController {
         return userService.create(userRequest);
     }
 
+    @DeleteMapping("/{email}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String email){
+        userService.delete(email);
+    }
+
     @GetMapping
     public List<UserResponse> listUsers() {
         return userService.listUsers();
@@ -35,8 +41,10 @@ public class UserController {
 
     @PutMapping("/change-role")
     @ResponseStatus(HttpStatus.OK)
-    public void changeRole(@PathVariable String email, @PathVariable String role) {
+    public void changeRole(@RequestParam String email, @RequestParam String role) {
         userService.changeRole(email, role);
     }
+
+
 
 }
