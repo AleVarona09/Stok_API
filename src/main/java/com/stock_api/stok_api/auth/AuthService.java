@@ -1,5 +1,4 @@
 package com.stock_api.stok_api.auth;
-
 import com.stock_api.stok_api.common.UnauthorizedException;
 import com.stock_api.stok_api.security.JwtService;
 import com.stock_api.stok_api.security.SecurityProperties;
@@ -9,7 +8,6 @@ import com.stock_api.stok_api.user.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
@@ -59,7 +57,6 @@ public class AuthService {
         return buildResponse(user, rawRefresh);
     }
 
-    // noRollbackFor: si detectamos un token reutilizado, la revocación de sesiones NO debe deshacerse
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public TokenResponse refresh(String rawToken) {
         Instant now = Instant.now();
@@ -68,7 +65,6 @@ public class AuthService {
                 .orElseThrow(() -> new UnauthorizedException("Refresh token inválido."));
 
         if (current.getRevokedAt() != null) {
-            // Un token ya usado vuelve a presentarse: se cierran todas las sesiones de ese usuario
             refreshTokenRepository.revokeAllActiveByUserId(current.getUser().getId(), now);
             throw new UnauthorizedException("Refresh token inválido.");
         }

@@ -1,16 +1,13 @@
 package com.stock_api.stok_api.user;
 
+import com.stock_api.stok_api.auth.RefreshTokenRepository;
 import com.stock_api.stok_api.common.ConflictException;
 import com.stock_api.stok_api.common.NotFoundException;
-import com.stock_api.stok_api.product.Product;
-import com.stock_api.stok_api.product.ProductResponse;
-import jakarta.validation.Valid;
-import jdk.dynalink.linker.LinkerServices;
-import org.jspecify.annotations.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
@@ -20,15 +17,18 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenRepository refreshTokenRepository;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository,
+                       PasswordEncoder passwordEncoder,
+                       RefreshTokenRepository refreshTokenRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.refreshTokenRepository = refreshTokenRepository;
     }
 
-    @Transactional
     public UserResponse create(UserRequest userRequest) {
-        String normalizedEmail = getNormalizedEmail(userRequest.email());
+        String normalizedEmail = normalize(userRequest.email());
 
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new ConflictException("Ya existe un usuario con el email: " + normalizedEmail + ".");
@@ -43,29 +43,21 @@ public class UserService {
         return UserResponse.from(userRepository.save(newUser));
     }
 
-    @Transactional
-    public void delete(String email){
+    public void changePassword(String email, ChangePasswordRequest request) {
+        User user = userRepository.findByEmail(normalize(email))
+                .orElseThrow(() -> new NotFoundException("No existe el usuario."));
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(()-> new NotFoundException("El usuario con email: " + email +" no existe."));
-
-        userRepository.delete(user);
-    }
-
-    @Transactional
-    public void changePassword(ChangePasswordRequest changePasswordRequest) {
-        String normalizedEmail = getNormalizedEmail(changePasswordRequest.email());
-
-        User user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new NotFoundException("No existe ningun usuario con el email: " + normalizedEmail + "."));
-
-        if (passwordEncoder.matches(changePasswordRequest.currentPassword(), user.getPasswordHash())) {
-            user.setPasswordHash(passwordEncoder.encode(changePasswordRequest.newPassword()));
-        } else {
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
             throw new ConflictException("La contraseña actual no es correcta.");
         }
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+
+        // Cierra todas las sesiones: los refresh tokens anteriores dejan de servir
+        refreshTokenRepository.revokeAllActiveByUserId(user.getId(), Instant.now());
     }
 
+    @Transactional(readOnly = true)
     public List<UserResponse> listUsers() {
         return userRepository.findAll()
                 .stream()
@@ -73,26 +65,21 @@ public class UserService {
                 .toList();
     }
 
-    @Transactional
-    public void changeRole(String email, String role) {
+    public void changeRole(Long id, Role newRole) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("No existe el usuario " + id + "."));
 
-        String normalizedEmail = getNormalizedEmail(email);
-
-        User user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new NotFoundException("No existe ningun usuario con el email: " + normalizedEmail));
-
-        Role newRole;
-
-        try {
-            newRole = Role.valueOf(role.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            throw new ConflictException("El rol proporcionado no es válido: " + role);
+        // No dejar el sistema sin ningún ADMIN activo
+        if (user.getRole() == Role.ADMIN && newRole != Role.ADMIN
+                && userRepository.countByRoleAndEnabledTrue(Role.ADMIN) <= 1) {
+            throw new ConflictException("No puedes quitar el rol al último ADMIN activo.");
         }
 
         user.setRole(newRole);
+        refreshTokenRepository.revokeAllActiveByUserId(user.getId(), Instant.now());
     }
 
-    private static String getNormalizedEmail(String changePasswordRequest) {
-        return changePasswordRequest.trim().toLowerCase(Locale.ROOT);
+    private static String normalize(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
     }
 }
