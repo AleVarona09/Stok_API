@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   datasource:
     url: jdbc:postgresql://localhost:5432/stockDb
     username: stock
@@ -7,3 +9,13 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      access-ttl: 30m
+      refresh-ttl: 7d
+    admin:
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
