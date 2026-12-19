@@ -35,15 +35,16 @@ public class ProductController {
 
     @PutMapping("{sku}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public ProductResponse updateProduct(@PathVariable String sku,@Valid @RequestBody ProductUpdateRequest productUpdateRequest ){
+    public ProductResponse updateProduct(@PathVariable String sku,
+                                         @Valid @RequestBody ProductUpdateRequest productUpdateRequest ){
         return productService.update(sku, productUpdateRequest);
     }
 
-    @DeleteMapping("{id}")
+    @DeleteMapping("{sku}")
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteProduct(@PathVariable Long id){
-        productService.delete(id);
+    public void deleteProduct(@PathVariable String sku){
+        productService.delete(sku);
     }
 
     @GetMapping

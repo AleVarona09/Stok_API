@@ -52,6 +52,11 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("La categoria " + id + " no existe"));
 
+        String name = categoryRequest.name().trim();
+        categoryRepository.findByNameIgnoreCase(name)
+                .filter(c -> !c.getId().equals(id))
+                .ifPresent(c -> { throw new ConflictException("Ya existe esa categoria."); });
+
         category.setName(categoryRequest.name());
         category.setDescription(categoryRequest.description());
 
@@ -64,7 +69,7 @@ public class CategoryService {
             throw new NotFoundException("La categoria " + id + " no existe");
         }
         if (productRepository.existsByCategoryId(id)) {
-            throw new ConflictException("La categoria tiene productos, no se puede elminiar.");
+            throw new ConflictException("La categoria tiene productos, no se puede eliminar.");
         }
         categoryRepository.deleteById(id);
     }

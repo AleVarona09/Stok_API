@@ -12,7 +12,7 @@ public record ProductRequest(
         @Size(max = 150, message = "El nombre no debe ser mayor de 150 caracteres.")
         String name,
 
-        @Size(max = 500, message = "El nombre no debe ser mayor de 500 caracteres.")
+        @Size(max = 500, message = "La descripción no debe ser mayor de 500 caracteres.")
         String description,
 
         @NotNull(message = "El precio es obligatorio.")
@@ -29,7 +29,7 @@ public record ProductRequest(
 
         @NotNull(message = "El stock mínimo es obligatorio.")
         @Min(value = 0, message = "El stock minimo debe ser mayor a 0.")
-        Integer minstock,
+        Integer minStock,
 
         @NotNull(message = "La categoria a la que pertenece el producto es obligatoria.")
         @Positive(message = "El id de categoria debe ser positivo.")

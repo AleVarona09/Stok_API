@@ -1,6 +1,7 @@
 package com.stock_api.stok_api.user;
 
 import com.stock_api.stok_api.auth.RefreshTokenRepository;
+import com.stock_api.stok_api.common.BadRequestException;
 import com.stock_api.stok_api.common.ConflictException;
 import com.stock_api.stok_api.common.NotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -48,12 +49,10 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException("No existe el usuario."));
 
         if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
-            throw new ConflictException("La contraseña actual no es correcta.");
+            throw new BadRequestException("La contraseña actual no es correcta.");
         }
 
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
-
-        // Cierra todas las sesiones: los refresh tokens anteriores dejan de servir
         refreshTokenRepository.revokeAllActiveByUserId(user.getId(), Instant.now());
     }
 

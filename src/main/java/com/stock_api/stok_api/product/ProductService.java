@@ -2,6 +2,7 @@ package com.stock_api.stok_api.product;
 
 import com.stock_api.stok_api.category.Category;
 import com.stock_api.stok_api.category.CategoryRepository;
+import com.stock_api.stok_api.common.BadRequestException;
 import com.stock_api.stok_api.common.ConflictException;
 import com.stock_api.stok_api.common.NotFoundException;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -24,6 +25,10 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
+    private static String normalizeSku(String sku) {
+        return sku.trim().toUpperCase(Locale.ROOT);
+    }
+
     @Transactional
     public ProductResponse createProduct(ProductRequest request) {
         Category category = categoryRepository
@@ -40,7 +45,7 @@ public class ProductService {
                 request.description(),
                 request.price(),
                 request.stock(),
-                request.minstock(),
+                request.minStock(),
                 category
         );
 
@@ -51,7 +56,7 @@ public class ProductService {
 
     @Transactional
     public ProductResponse update(String sku, ProductUpdateRequest productUpdateRequest) {
-        Product product = productRepository.findBySku(sku)
+        Product product = productRepository.findBySku(normalizeSku(sku))
                 .orElseThrow(() -> new NotFoundException("El producto no existe."));
 
         if (!product.getVersion().equals(productUpdateRequest.version())) {
@@ -73,8 +78,8 @@ public class ProductService {
     }
 
     @Transactional
-    public void delete(Long id) {
-        Product product = productRepository.findById(id)
+    public void delete(String sku) {
+        Product product = productRepository.findBySku(normalizeSku(sku))
                 .orElseThrow(() -> new NotFoundException("El producto no existe."));
         productRepository.delete(product);
     }
@@ -128,12 +133,11 @@ public class ProductService {
             BigDecimal maxPrice) {
 
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0) {
-            throw new IllegalArgumentException("El precio mínimo no puede superar al precio máximo.");
+            throw new BadRequestException("El precio mínimo no puede superar al precio máximo.");
         }
 
         String normalizedSku = (sku == null || sku.isBlank()) ? null : sku.trim().toUpperCase(Locale.ROOT);
         String normalizedName = (name == null || name.isBlank()) ? null : name.trim().toLowerCase(Locale.ROOT);
-
 
         return productRepository.findAll()
                 .stream()

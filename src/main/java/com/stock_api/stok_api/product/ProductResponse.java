@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public record ProductResponse(
 
-        String SKU,
+        String sku,
         String name,
         String description,
         BigDecimal price,

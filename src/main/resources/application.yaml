@@ -2,9 +2,9 @@ spring:
   config:
     import: optional:file:.env[.properties]
   datasource:
-    url: jdbc:postgresql://localhost:5432/stockDb
-    username: stock
-    password: stock
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stockDb}
+    username: ${DB_USER:stock}
+    password: ${DB_PASSWORD:stock}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -14,8 +14,8 @@ app:
   security:
     jwt:
       secret: ${JWT_SECRET}
-      access-ttl: 30m
-      refresh-ttl: 7d
+      access-ttl: ${JWT_ACCESS_TTL:30m}
+      refresh-ttl: ${JWT_REFRESH_TTL:7d}
     admin:
       email: ${ADMIN_EMAIL:}
       password: ${ADMIN_PASSWORD:}
